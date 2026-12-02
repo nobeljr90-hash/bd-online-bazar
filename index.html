@@ -160,7 +160,7 @@ async function loadSellerOrders(){
 select.onchange=()=>updateOrderStatus(order.id,select.value);
     const item=document.createElement("div");
     item.className="product";
-    item.textContent=
+    qitem.textContent=
       "অর্ডার: "+order.id+
       " | পণ্য ID: "+order.product_id+
       " | পরিমাণ: "+order.quantity+
