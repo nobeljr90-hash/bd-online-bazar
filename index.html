@@ -143,7 +143,48 @@ const supabaseClient = window.supabase.createClient(
 );const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
-);
+);async function sellerSignUp() {
+  const name = document.getElementById('auth-name').value;
+  const email = document.getElementById('auth-email').value;
+  const password = document.getElementById('auth-password').value;
+  const msg = document.getElementById('auth-message');
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  msg.textContent = 'Sign Up হয়েছে। ইমেইল যাচাই করতে হতে পারে।';
+}
+
+async function sellerLogin() {
+  const email = document.getElementById('auth-email').value;
+  const password = document.getElementById('auth-password').value;
+  const msg = document.getElementById('auth-message');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  msg.textContent = 'Login সফল হয়েছে!';
+}
+
+async function sellerLogout() {
+  const { error } = await supabaseClient.auth.signOut();
+  document.getElementById('auth-message').textContent =
+    error ? error.message : 'Logout হয়েছে।';
+    }
 </script>
 </body>
 </html>
