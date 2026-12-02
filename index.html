@@ -153,6 +153,7 @@ select.onchange=()=>updateOrderStatus(order.id,select.value);
       " | পরিমাণ: "+order.quantity+
       " | দাম: ৳"+order.total_price+
       " | অবস্থা: "+order.status;
+    item.appendChild(select);
     box.appendChild(item);
   });
 }
