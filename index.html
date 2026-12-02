@@ -55,7 +55,7 @@ button:hover{background:#065d35}
 <button onclick="signUp()">নতুন অ্যাকাউন্ট খুলুন</button>
 <button onclick="login()">Login</button>
 <button onclick="logout()">Logout</button>
-<p id="authMessage"></p>
+<p id="authMessage"></p><button onclick="resendVerification()">Resend Verification Email</button>
 </section>
 
 <section class="card" id="addSection">
@@ -118,7 +118,22 @@ async function signUp(){
   msg.textContent=error ? error.message :
     "অ্যাকাউন্ট তৈরি হয়েছে। Email verification লাগতে পারে।";
 }
+async function resendVerification(){
+  const email = document.getElementById("email").value.trim();
 
+  const { error } = await db.auth.resend({
+    type: "signup",
+    email: email,
+    options: {
+      emailRedirectTo: "https://nobeljr90-hash.github.io/bd-online-bazar/"
+    }
+  });
+
+  document.getElementById("authMessage").textContent =
+    error ? error.message : "নতুন Verification Email পাঠানো হয়েছে।";
+}
+
+async function login(){
 async function login(){
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
