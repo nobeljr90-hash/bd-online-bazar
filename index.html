@@ -105,7 +105,19 @@ function showAdd(){
 }function showOrders(){
   document.getElementById("ordersSection").scrollIntoView();
   loadSellerOrders();data.forEach(order=>{
-}
+}async function updateOrderStatus(orderId,newStatus){
+  const {error}=await db.from("orders")
+    .update({status:newStatus})
+    .eq("id",orderId);
+
+  if(error){
+    alert("সমস্যা: "+error.message);
+    return;
+  }
+
+  alert("অর্ডারের অবস্থা পরিবর্তন হয়েছে।");
+  loadSellerOrders();
+  }
 async function loadSellerOrders(){
   const box=document.getElementById("sellerOrders");
   box.textContent="অর্ডার লোড হচ্ছে...";
