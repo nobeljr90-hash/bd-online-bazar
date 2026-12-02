@@ -29,7 +29,19 @@ footer{text-align:center;background:#087d45;color:white;padding:20px;margin-top:
 </style>
 </head>
 <body>
+<div id="auth-section">
+  <h2>Seller Login / Sign Up</h2>
 
+  <input id="auth-name" type="text" placeholder="তোমার নাম">
+  <input id="auth-email" type="email" placeholder="Email">
+  <input id="auth-password" type="password" placeholder="Password">
+
+  <button onclick="sellerSignUp()">Sign Up</button>
+  <button onclick="sellerLogin()">Login</button>
+  <button onclick="sellerLogout()">Logout</button>
+
+  <p id="auth-message"></p>
+</div>
 <header>
 <h1>BD Online Bazar</h1>
 <p>আপনার অনলাইন বাজার | Buy & Sell Online</p>
