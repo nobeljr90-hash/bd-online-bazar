@@ -106,7 +106,45 @@ function showAdd(){
   document.getElementById("ordersSection").scrollIntoView();
   loadSellerOrders();
 }
+async function loadSellerOrders(){
+  const box=document.getElementById("sellerOrders");
+  box.textContent="অর্ডার লোড হচ্ছে...";
 
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
+    box.textContent="আগে Login করো।";
+    return;
+  }
+
+  const {data,error}=await db.from("orders")
+    .select("id,buyer_id,product_id,quantity,total_price,status")
+    .eq("seller_id",user.id);
+
+  if(error){
+    box.textContent="সমস্যা: "+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent="এখনো কোনো অর্ডার আসেনি।";
+    return;
+  }
+
+  box.innerHTML="";
+
+  data.forEach(order=>{
+    const item=document.createElement("div");
+    item.className="product";
+    item.textContent=
+      "অর্ডার: "+order.id+
+      " | পণ্য ID: "+order.product_id+
+      " | পরিমাণ: "+order.quantity+
+      " | দাম: ৳"+order.total_price+
+      " | অবস্থা: "+order.status;
+    box.appendChild(item);
+  });
+}
 function showProducts(){
   document.getElementById("products").scrollIntoView();
 }
