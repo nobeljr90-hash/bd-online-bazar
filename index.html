@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -12,16 +11,16 @@ body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#222}
 header{background:#087b45;color:white;padding:18px;text-align:center}
 header h1{margin:0;font-size:25px}
 nav{background:white;padding:12px;text-align:center}
-nav button{margin:4px}
+nav button{width:auto;margin:4px;padding:10px 15px}
 .container{max-width:900px;margin:auto;padding:15px}
-.card{background:white;padding:16px;margin:14px 0;border-radius:10px;box-shadow:0 2px 8px #ddd}
-input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
+.card,.product{background:white;padding:16px;margin:14px 0;border-radius:10px;box-shadow:0 2px 8px #ddd}
+input,textarea,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
 button{background:#087b45;color:white;border:0;cursor:pointer}
 button:hover{background:#065d35}
-.product{background:white;padding:12px;border-radius:10px;margin:12px 0}
 .product img{width:100%;max-height:220px;object-fit:contain}
 .price{color:#087b45;font-weight:bold}
 .small{font-size:13px;color:#666}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -33,8 +32,9 @@ button:hover{background:#065d35}
 
 <nav>
 <button onclick="showProducts()">সব পণ্য</button>
-<button onclick="showAuth()">Seller Login</button>
-<button onclick="showAdd()">পণ্য যোগ করুন</button>
+<button id="loginNav" onclick="showAuth()">Login</button>
+<button id="addNav" hidden onclick="showAdd()">পণ্য যোগ করুন</button>
+<button id="logoutNav" hidden onclick="logout()">Logout</button>
 </nav>
 
 <div class="container">
@@ -44,27 +44,35 @@ button:hover{background:#065d35}
 </div>
 
 <section class="card" id="auth">
-<h2>Seller Login / Sign Up</h2>
-<input id="name" placeholder="আপনার নাম"><label>Account Type নির্বাচন করো</label>
+<h2>Login / Sign Up</h2>
+
+<input id="name" placeholder="আপনার নাম">
+
+<label>Account Type নির্বাচন করো</label>
 <select id="account-role">
-  <option value="buyer">Buyer (ক্রেতা)</option>
-  <option value="seller">Seller (বিক্রেতা)</option>
+<option value="buyer">Buyer (ক্রেতা)</option>
+<option value="seller">Seller (বিক্রেতা)</option>
 </select>
+
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
+
 <button onclick="signUp()">নতুন অ্যাকাউন্ট খুলুন</button>
 <button onclick="login()">Login</button>
-<button onclick="logout()">Logout</button>
-<p id="authMessage"></p><button onclick="resendVerification()">Resend Verification Email</button>
+
+<p id="authMessage"></p>
+<button onclick="resendVerification()">Resend Verification Email</button>
 </section>
 
-<section class="card" id="addSection">
+<section class="card" id="addSection" hidden>
 <h2>নতুন পণ্য যোগ করুন</h2>
+
 <input id="productName" placeholder="পণ্যের নাম">
 <input id="productPrice" type="number" placeholder="পণ্যের দাম">
 <input id="productCategory" placeholder="পণ্যের ক্যাটাগরি">
 <textarea id="productDescription" placeholder="পণ্যের বিবরণ"></textarea>
 <input id="productImage" placeholder="ছবির URL">
+
 <button onclick="addProduct()">পণ্য প্রকাশ করুন</button>
 <p id="addMessage"></p>
 </section>
@@ -76,7 +84,7 @@ button:hover{background:#065d35}
 
 <script>
 const SUPABASE_URL = "https://bagohjvookhzfsiquyzv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Esd0EMBHBIbmxl5_CJSK7Q_m_eqf9WE";
+const SUPABASE_KEY = "তোমার আগের sb_publishable key এখানে বসাও";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -86,9 +94,11 @@ const db = window.supabase.createClient(
 function showAuth(){
   document.getElementById("auth").scrollIntoView();
 }
+
 function showAdd(){
   document.getElementById("addSection").scrollIntoView();
 }
+
 function showProducts(){
   document.getElementById("products").scrollIntoView();
 }
@@ -97,6 +107,7 @@ async function signUp(){
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   const name=document.getElementById("name").value.trim();
+  const role=document.getElementById("account-role").value;
   const msg=document.getElementById("authMessage");
 
   if(!email || !password || !name){
@@ -108,31 +119,17 @@ async function signUp(){
     email,
     password,
     options:{
-  data:{
-    full_name:name,
-    role:document.getElementById("account-role").value
-  }
+      data:{
+        full_name:name,
+        role:role
+      }
     }
   });
 
-  msg.textContent=error ? error.message :
-    "অ্যাকাউন্ট তৈরি হয়েছে। Email verification লাগতে পারে।";
+  msg.textContent=error
+    ? error.message
+    : "অ্যাকাউন্ট তৈরি হয়েছে। Email verification চেক করো।";
 }
-async function resendVerification(){
-  const email = document.getElementById("email").value.trim();
-
-  const { error } = await db.auth.resend({
-    type: "signup",
-    email: email,
-    options: {
-      emailRedirectTo: "https://nobeljr90-hash.github.io/bd-online-bazar/"
-    }
-  });
-
-  document.getElementById("authMessage").textContent =
-    error ? error.message : "নতুন Verification Email পাঠানো হয়েছে।";
-}
-
 
 async function login(){
   const email=document.getElementById("email").value.trim();
@@ -143,14 +140,93 @@ async function login(){
     email,password
   });
 
-  msg.textContent=error ? error.message : "Login সফল হয়েছে!";
-  if(!error) loadProducts();
+  if(error){
+    msg.textContent=error.message;
+  }else{
+    msg.textContent="Login সফল হয়েছে!";
+  }
+}
+
+async function resendVerification(){
+  const email=document.getElementById("email").value.trim();
+  const msg=document.getElementById("authMessage");
+
+  if(!email){
+    msg.textContent="আগে Email লেখো।";
+    return;
+  }
+
+  const {error}=await db.auth.resend({
+    type:"signup",
+    email,
+    options:{
+      emailRedirectTo:"https://nobeljr90-hash.github.io/bd-online-bazar/"
+    }
+  });
+
+  msg.textContent=error
+    ? error.message
+    : "Verification Email পাঠানোর অনুরোধ করা হয়েছে।";
 }
 
 async function logout(){
   const {error}=await db.auth.signOut();
-  document.getElementById("authMessage").textContent=
-    error ? error.message : "Logout হয়েছে।";
+
+  if(error){
+    alert(error.message);
+  }
+}
+
+async function updateUI(session){
+  const auth=document.getElementById("auth");
+  const addSection=document.getElementById("addSection");
+  const loginNav=document.getElementById("loginNav");
+  const addNav=document.getElementById("addNav");
+  const logoutNav=document.getElementById("logoutNav");
+  const message=document.getElementById("message");
+
+  if(!session){
+    auth.hidden=false;
+    addSection.hidden=true;
+    loginNav.hidden=false;
+    addNav.hidden=true;
+    logoutNav.hidden=true;
+    message.textContent="স্বাগতম BD Online Bazar-এ!";
+    return;
+  }
+
+  auth.hidden=true;
+  loginNav.hidden=true;
+  logoutNav.hidden=false;
+
+  const {data:profile,error}=await db
+    .from("profiles")
+    .select("role,full_name")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  if(error){
+    addSection.hidden=true;
+    addNav.hidden=true;
+    message.textContent="প্রোফাইল লোড হয়নি: "+error.message;
+    return;
+  }
+
+  const role=profile?.role;
+
+  if(role==="seller"){
+    addSection.hidden=false;
+    addNav.hidden=false;
+    message.textContent="স্বাগতম "+(profile.full_name || "Seller")+"! তুমি Seller হিসেবে Login আছো।";
+  }else if(role==="buyer"){
+    addSection.hidden=true;
+    addNav.hidden=true;
+    message.textContent="স্বাগতম "+(profile.full_name || "Buyer")+"! তুমি Buyer হিসেবে Login আছো।";
+  }else{
+    addSection.hidden=true;
+    addNav.hidden=true;
+    message.textContent="তোমার Account Role পাওয়া যায়নি। Supabase Profile পরীক্ষা করতে হবে।";
+  }
 }
 
 async function addProduct(){
@@ -158,7 +234,7 @@ async function addProduct(){
   const {data:{user}}=await db.auth.getUser();
 
   if(!user){
-    msg.textContent="আগে Seller Login করো।";
+    msg.textContent="আগে Login করো।";
     return;
   }
 
@@ -170,6 +246,17 @@ async function addProduct(){
 
   if(!name || !price || price<=0){
     msg.textContent="পণ্যের নাম ও সঠিক দাম দাও।";
+    return;
+  }
+
+  const {data:profile}=await db
+    .from("profiles")
+    .select("role")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(profile?.role!=="seller"){
+    msg.textContent="শুধু Seller পণ্য যোগ করতে পারবে।";
     return;
   }
 
@@ -188,42 +275,46 @@ async function addProduct(){
   }
 
   msg.textContent="পণ্য যোগ হয়েছে!";
+
   document.getElementById("productName").value="";
   document.getElementById("productPrice").value="";
   document.getElementById("productCategory").value="";
   document.getElementById("productDescription").value="";
   document.getElementById("productImage").value="";
+
   loadProducts();
 }
-async function placeOrder(p) {
-  const { data: { user } } = await db.auth.getUser();
 
-  if (!user) {
+async function placeOrder(p){
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
     alert("অর্ডার করতে আগে Login করুন");
     showAuth();
     return;
   }
 
-  if (user.id === p.seller_id) {
+  if(user.id===p.seller_id){
     alert("নিজের পণ্য নিজে অর্ডার করা যাবে না");
     return;
   }
 
-  const { error } = await db.from("orders").insert([{
-    buyer_id: user.id,
-    seller_id: p.seller_id,
-    product_id: p.id,
-    quantity: 1,
-    total_price: p.price,
-    status: "pending"
+  const {error}=await db.from("orders").insert([{
+    buyer_id:user.id,
+    seller_id:p.seller_id,
+    product_id:p.id,
+    quantity:1,
+    total_price:p.price,
+    status:"pending"
   }]);
 
-  if (error) {
-    alert("অর্ডার হয়নি: " + error.message);
-  } else {
-    alert("অর্ডার সফলভাবে তৈরি হয়েছে!");
+  if(error){
+    alert("অর্ডার হয়নি: "+error.message);
+  }else{
+    alert("অর্ডার তৈরি হয়েছে!");
   }
 }
+
 async function loadProducts(){
   const box=document.getElementById("products");
   box.textContent="পণ্য লোড হচ্ছে...";
@@ -243,6 +334,7 @@ async function loadProducts(){
   }
 
   box.innerHTML="";
+
   data.forEach(p=>{
     const item=document.createElement("div");
     item.className="product";
@@ -270,20 +362,29 @@ async function loadProducts(){
       img.onerror=()=>img.remove();
       item.insertBefore(img,title);
     }
-const buyBtn = document.createElement("button");
-buyBtn.textContent = "Buy Now";
-buyBtn.onclick = () => placeOrder(p);
-item.appendChild(buyBtn);
+
+    const buyBtn=document.createElement("button");
+    buyBtn.textContent="Buy Now";
+    buyBtn.onclick=()=>placeOrder(p);
+    item.appendChild(buyBtn);
+
     box.appendChild(item);
   });
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-  document.getElementById("message").textContent=
-    session ? "তুমি Login অবস্থায় আছো।" : "স্বাগতম BD Online Bazar-এ!";
+  setTimeout(()=>{
+    updateUI(session);
+  },0);
 });
 
-loadProducts();
+async function startApp(){
+  const {data:{session}}=await db.auth.getSession();
+  await updateUI(session);
+  await loadProducts();
+}
+
+startApp();
 </script>
 </body>
 </html>
