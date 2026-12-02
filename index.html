@@ -171,7 +171,35 @@ async function addProduct(){
   document.getElementById("productImage").value="";
   loadProducts();
 }
+async function placeOrder(p) {
+  const { data: { user } } = await db.auth.getUser();
 
+  if (!user) {
+    alert("অর্ডার করতে আগে Login করুন");
+    showAuth();
+    return;
+  }
+
+  if (user.id === p.seller_id) {
+    alert("নিজের পণ্য নিজে অর্ডার করা যাবে না");
+    return;
+  }
+
+  const { error } = await db.from("orders").insert([{
+    buyer_id: user.id,
+    seller_id: p.seller_id,
+    product_id: p.id,
+    quantity: 1,
+    total_price: p.price,
+    status: "pending"
+  }]);
+
+  if (error) {
+    alert("অর্ডার হয়নি: " + error.message);
+  } else {
+    alert("অর্ডার সফলভাবে তৈরি হয়েছে!");
+  }
+}
 async function loadProducts(){
   const box=document.getElementById("products");
   box.textContent="পণ্য লোড হচ্ছে...";
@@ -218,7 +246,10 @@ async function loadProducts(){
       img.onerror=()=>img.remove();
       item.insertBefore(img,title);
     }
-
+const buyBtn = document.createElement("button");
+buyBtn.textContent = "Buy Now";
+buyBtn.onclick = () => placeOrder(p);
+item.appendChild(buyBtn);
     box.appendChild(item);
   });
 }
