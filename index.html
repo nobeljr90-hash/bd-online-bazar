@@ -102,9 +102,10 @@ function showAuth(){
 
 function showAdd(){
   document.getElementById("addSection").scrollIntoView();
-}function showOrders(){
+function showOrders(){
   document.getElementById("ordersSection").scrollIntoView();
-  loadSellerOrders();data.forEach(order=>{
+  loadSellerOrders();
+  }
 }async function updateOrderStatus(orderId,newStatus){
   const {error}=await db.from("orders")
     .update({status:newStatus})
