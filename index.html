@@ -134,6 +134,17 @@ async function loadSellerOrders(){
   box.innerHTML="";
 
   data.forEach(order=>{
+    const select=document.createElement("select");
+
+["pending","confirmed","processing","delivered","cancelled"].forEach(status=>{
+  const option=document.createElement("option");
+  option.value=status;
+  option.textContent=status;
+  option.selected=order.status===status;
+  select.appendChild(option);
+});
+
+select.onchange=()=>updateOrderStatus(order.id,select.value);
     const item=document.createElement("div");
     item.className="product";
     item.textContent=
