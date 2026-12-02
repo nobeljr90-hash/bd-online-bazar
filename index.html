@@ -77,7 +77,11 @@ button:hover{background:#065d35}
 <button onclick="addProduct()">পণ্য প্রকাশ করুন</button>
 <p id="addMessage"></p>
 </section>
-
+<section class="card" id="ordersSection" hidden>
+  <h2>আমার পণ্যের অর্ডার</h2>
+  <button onclick="loadSellerOrders()">অর্ডার রিফ্রেশ</button>
+  <div id="sellerOrders">অর্ডার লোড হয়নি।</div>
+</section>
 <h2>সকল পণ্য</h2>
 <div id="products">পণ্য লোড হচ্ছে...</div>
 
