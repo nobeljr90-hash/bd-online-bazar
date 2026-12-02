@@ -45,7 +45,11 @@ button:hover{background:#065d35}
 
 <section class="card" id="auth">
 <h2>Seller Login / Sign Up</h2>
-<input id="name" placeholder="আপনার নাম">
+<input id="name" placeholder="আপনার নাম"><label>Account Type নির্বাচন করো</label>
+<select id="account-role">
+  <option value="buyer">Buyer (ক্রেতা)</option>
+  <option value="seller">Seller (বিক্রেতা)</option>
+</select>
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
 <button onclick="signUp()">নতুন অ্যাকাউন্ট খুলুন</button>
@@ -103,7 +107,12 @@ async function signUp(){
   const {error}=await db.auth.signUp({
     email,
     password,
-    options:{data:{full_name:name}}
+    options:{
+  data:{
+    full_name:name,
+    role:document.getElementById("account-role").value
+  }
+    }
   });
 
   msg.textContent=error ? error.message :
