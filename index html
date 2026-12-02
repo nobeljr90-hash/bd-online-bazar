@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD Online Bazar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#087d45;color:white;padding:18px;text-align:center}
+header h1{margin:0}
+nav{background:#fff;padding:12px;text-align:center}
+nav a{margin:8px;color:#087d45;text-decoration:none;font-weight:bold}
+.search{padding:15px;text-align:center}
+input,button{padding:12px;border:1px solid #ddd;border-radius:7px}
+.search input{width:70%;max-width:400px}
+button{background:#087d45;color:white;border:0;cursor:pointer}
+.container{padding:15px;max-width:1000px;margin:auto}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:white;padding:12px;border-radius:10px}
+.product img{width:100%;height:130px;object-fit:contain}
+.product h3{font-size:16px}
+.price{color:#087d45;font-weight:bold}
+form{background:white;padding:15px;border-radius:10px}
+form input{width:100%;margin:7px 0}
+footer{text-align:center;background:#087d45;color:white;padding:20px;margin-top:25px}
+@media(min-width:650px){.products{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BD Online Bazar</h1>
+<p>আপনার অনলাইন বাজার | Buy & Sell Online</p>
+<button onclick="toggleLang()">বাংলা / English</button>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#products">Products</a>
+<a href="#sell">Sell Product</a>
+</nav>
+
+<section class="search" id="home">
+<h2>পছন্দের পণ্য খুঁজুন</h2>
+<input id="search" placeholder="পণ্যের নাম লিখুন...">
+<button onclick="searchProducts()">Search</button>
+</section>
+
+<main class="container">
+<h2 id="productTitle">জনপ্রিয় পণ্য</h2>
+<div class="products" id="products">
+<div class="product">
+<img src="https://placehold.co/300x200?text=Mobile" alt="Mobile">
+<h3>স্মার্টফোন</h3>
+<p class="price">৳ ১০,০০০</p>
+<button onclick="alert('অর্ডার ব্যবস্থা পরে যুক্ত হবে')">Buy Now</button>
+</div>
+<div class="product">
+<img src="https://placehold.co/300x200?text=Watch" alt="Watch">
+<h3>হাতঘড়ি</h3>
+<p class="price">৳ ১,০০০</p>
+<button onclick="alert('অর্ডার ব্যবস্থা পরে যুক্ত হবে')">Buy Now</button>
+</div>
+<div class="product">
+<img src="https://placehold.co/300x200?text=Headphone" alt="Headphone">
+<h3>হেডফোন</h3>
+<p class="price">৳ ৫০০</p>
+<button onclick="alert('অর্ডার ব্যবস্থা পরে যুক্ত হবে')">Buy Now</button>
+</div>
+<div class="product">
+<img src="https://placehold.co/300x200?text=Bag" alt="Bag">
+<h3>স্কুল ব্যাগ</h3>
+<p class="price">৳ ৮০০</p>
+<button onclick="alert('অর্ডার ব্যবস্থা পরে যুক্ত হবে')">Buy Now</button>
+</div>
+</div>
+
+<h2 id="sell">আপনার পণ্য বিক্রি করুন</h2>
+<form onsubmit="addProduct(event)">
+<input id="name" placeholder="পণ্যের নাম / Product name" required>
+<input id="price" type="number" placeholder="দাম / Price" required>
+<input id="photo" type="url" placeholder="ছবির URL">
+<button type="submit">পণ্য যোগ করুন / Add Product</button>
+</form>
+</main>
+
+<footer>
+<h3>BD Online Bazar</h3>
+<p>Buy & Sell Everything Online</p>
+<p>© 2026 BD Online Bazar</p>
+</footer>
+
+<script>
+function searchProducts(){
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.product').forEach(p=>{
+ p.style.display=p.innerText.toLowerCase().includes(q)?'block':'none';
+ });
+}
+function addProduct(e){
+ e.preventDefault();
+ let name=document.getElementById('name').value;
+ let price=document.getElementById('price').value;
+ let photo=document.getElementById('photo').value;
+ let card=document.createElement('div');
+ card.className='product';
+ let img=document.createElement('img');
+ img.src=photo || 'https://placehold.co/300x200?text=Product';
+ img.alt=name;
+ let title=document.createElement('h3');
+ title.textContent=name;
+ let cost=document.createElement('p');
+ cost.className='price';
+ cost.textContent='৳ '+price;
+ card.append(img,title,cost);
+ document.getElementById('products').appendChild(card);
+ e.target.reset();
+ alert('পণ্য যোগ হয়েছে (শুধু এই পেজে)');
+}
+function toggleLang(){
+ alert('বাংলা ও ইংরেজি ভাষার পূর্ণ ব্যবস্থা পরের ধাপে যুক্ত করব।');
+}
+</script>
+</body>
+</html>
